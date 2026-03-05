@@ -39,7 +39,7 @@ body::after {
   display:flex; flex-direction:column;
   align-items:center; justify-content:center;
   background:var(--ink); cursor:pointer;
-  transition:opacity 1.4s ease;
+  transition:opacity 0.5s ease;
 }
 #intro.hide { opacity:0; pointer-events:none; }
 .intro-eye {
@@ -92,7 +92,7 @@ body::after {
 #story {
   position:fixed; inset:0;
   overflow-y:scroll; scroll-snap-type:y mandatory;
-  opacity:0; transition:opacity 1s ease;
+  opacity:0; transition:opacity 0.5s ease;
   -ms-overflow-style:none; scrollbar-width:none;
 }
 #story::-webkit-scrollbar { display:none; }
@@ -307,11 +307,21 @@ body::after {
 .replay.v { opacity:1; transform:translateY(0); }
 .replay:hover { color:var(--cream); border-color:var(--gold); }
 
+/* curtain */
+#curtain {
+  position:fixed; inset:0; z-index:9998;
+  background:var(--ink); opacity:0; pointer-events:none;
+  transition:opacity 0.5s ease;
+}
+#curtain.fade { opacity:1; }
+
 /* confetti */
 .cp { position:fixed; pointer-events:none; z-index:500; border-radius:1px; }
 </style>
 </head>
 <body>
+
+<div id="curtain"></div>
 
 <!-- AUDIO -->
 <audio id="audio" loop>
@@ -597,11 +607,6 @@ const io = new IntersectionObserver(entries => {
   });
 }, { threshold: .35 });
 
-['p2','p3','p4','p5','p6','p7'].forEach(id => {
-  const el = document.getElementById(id);
-  if (el) io.observe(el);
-});
-
 /* ════ START ════ */
 let started = false;
 function startStory() {
@@ -609,45 +614,12 @@ function startStory() {
   started = true;
   document.getElementById('intro').classList.add('hide');
   document.getElementById('story').classList.add('show');
-  setTimeout(() => document.getElementById('mBtn').classList.add('show'), 900);
-  setTimeout(() => startMusic(), 500);
-  setTimeout(() => {
-    typeText(document.getElementById('p1date'), '6 Maret 2026', 55, () => {
-      setTimeout(() => {
-        typeText(document.getElementById('p1hey'), 'Hi, ', 80, () => {
-          typeText(document.getElementById('p1name'), 'Virginia Aulia !', 65, () => {
-            showHint('sh1', 500);
-          });
-        });
-      }, 200);
-    });
-  }, 700);
-}
-
-/* ════ RESTART — music continues uninterrupted ════ */
-function restart() {
-  const story = document.getElementById('story');
-  // instant scroll to top (no snap interference)
-  story.style.scrollBehavior = 'auto';
-  story.scrollTop = 0;
-  requestAnimationFrame(() => story.style.scrollBehavior = '');
-
-  // clear p1 text
-  ['p1date','p1hey','p1name'].forEach(id => document.getElementById(id).textContent = '');
-
-  // remove all reveal + hint classes
-  document.querySelectorAll('.v, .show').forEach(el => {
-    el.classList.remove('v');
-    el.classList.remove('show');
-  });
-
-  // re-observe panels
   ['p2','p3','p4','p5','p6','p7'].forEach(id => {
     const el = document.getElementById(id);
     if (el) io.observe(el);
   });
-
-  // retype p1 (music keeps playing)
+  setTimeout(() => document.getElementById('mBtn').classList.add('show'), 700);
+  setTimeout(() => startMusic(), 300);
   setTimeout(() => {
     typeText(document.getElementById('p1date'), '6 Maret 2026', 55, () => {
       setTimeout(() => {
@@ -659,6 +631,13 @@ function restart() {
       }, 200);
     });
   }, 300);
+}
+
+/* ════ RESTART ════ */
+function restart() {
+  const curtain = document.getElementById('curtain');
+  curtain.classList.add('fade');
+  setTimeout(() => location.reload(), 500);
 }
 
 /* ════ CONFETTI ════ */
